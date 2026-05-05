@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SILIKO d.o.o. — Simply Flexible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto+Mono:wght@300;400;700&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080808;
+  --surface: #111111;
+  --border: #1e1e1e;
+  --red: #d42b20;
+  --red-bright: #ff3528;
+  --orange: #e87320;
+  --text: #f0f0f0;
+  --text-muted: #666;
+  --text-dim: #999;
+  --mono: 'Roboto Mono', monospace;
+  --display: 'Bebas Neue', sans-serif;
+  --body: 'Barlow Condensed', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--body);
+  font-size:18px;
+  overflow-x:hidden;
+  cursor:none;
+}
+/* CURSOR */
+.cursor{
+  position:fixed;width:10px;height:10px;background:var(--red);border-radius:50%;pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);transition:transform .1s;mix-blend-mode:screen;
+}
+.cursor-trail{
+  position:fixed;width:32px;height:32px;border:1px solid var(--red);border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);transition:transform .15s, width .3s, height .3s, opacity .3s;opacity:.6;
+}
+body:hover .cursor-trail{opacity:1;}
+/* CANVAS */
+#particles-canvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;
+}
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 48px;
+  border-bottom:1px solid transparent;
+  transition:all .3s;
+}
+nav.scrolled{
+  background:rgba(8,8,8,.92);
+  backdrop-filter:blur(12px);
+  border-color:var(--border);
+}
+.logo{
+  font-family:var(--display);
+  font-size:28px;
+  letter-spacing:4px;
+  color:var(--text);
+  text-decoration:none;
+  cursor:pointer;
+}
+.logo span{color:var(--red);}
+.nav-links{display:flex;gap:36px;align-items:center;}
+.nav-links a{
+  font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--text-muted);
+  text-decoration:none;text-transform:uppercase;transition:color .2s;cursor:pointer;
+}
+.nav-links a:hover{color:var(--red);}
+.nav-right{display:flex;align-items:center;gap:16px;}
+.lang-btn{
+  font-family:var(--mono);font-size:11px;letter-spacing:2px;background:none;
+  border:1px solid var(--border);color:var(--text-muted);padding:6px 14px;cursor:pointer;
+  transition:all .2s;text-transform:uppercase;
+}
+.lang-btn:hover,.lang-btn.active{border-color:var(--red);color:var(--red);}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;}
+.hamburger span{width:24px;height:1px;background:var(--text);display:block;transition:all .3s;}
+/* PAGES */
+.page{
+  display:none;min-height:100vh;position:relative;z-index:1;
+}
+.page.active{display:block;}
+/* HERO */
+#page-home{
+  display:flex;flex-direction:column;
+}
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:0 48px 80px;position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+  filter:brightness(.25) saturate(.4);
+  transform:scale(1.05);
+}
+.hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top, rgba(8,8,8,1) 0%, rgba(8,8,8,.6) 40%, transparent 70%);
+}
+.hero-content{position:relative;z-index:2;}
+.hero-tag{
+  font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--red);
+  text-transform:uppercase;margin-bottom:16px;opacity:0;
+  animation:fadeUp .6s forwards .3s;
+}
+.hero-title{
+  font-family:var(--display);font-size:clamp(80px,14vw,200px);
+  line-height:.9;letter-spacing:2px;margin-bottom:24px;
+  overflow:hidden;
+}
+.hero-title .line{
+  display:block;transform:translateY(110%);
+  animation:slideUp .7s cubic-bezier(.16,1,.3,1) forwards;
+}
+.hero-title .line:nth-child(1){animation-delay:.4s;}
+.hero-title .line:nth-child(2){animation-delay:.55s;}
+.hero-sub{
+  font-family:var(--body);font-size:22px;font-weight:300;letter-spacing:4px;
+  color:var(--text-dim);text-transform:uppercase;margin-bottom:48px;
+  opacity:0;animation:fadeUp .6s forwards .9s;
+}
+.hero-cta{
+  display:flex;gap:20px;opacity:0;animation:fadeUp .6s forwards 1.1s;
+}
+.btn-primary{
+  font-family:var(--mono);font-size:13px;letter-spacing:2px;text-transform:uppercase;
+  padding:16px 36px;background:var(--red);color:#fff;border:none;cursor:pointer;
+  transition:all .2s;text-decoration:none;display:inline-block;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+}
+.btn-primary:hover{background:var(--red-bright);transform:translateY(-2px);}
+.btn-outline{
+  font-family:var(--mono);font-size:13px;letter-spacing:2px;text-transform:uppercase;
+  padding:15px 35px;background:none;color:var(--text);border:1px solid var(--border);cursor:pointer;
+  transition:all .2s;text-decoration:none;display:inline-block;
+}
+.btn-outline:hover{border-color:var(--text);background:rgba(255,255,255,.05);}
+.hero-stats{
+  display:flex;gap:64px;margin-top:80px;padding-top:40px;
+  border-top:1px solid var(--border);
+  opacity:0;animation:fadeUp .6s forwards 1.3s;
+}
+.stat-item{}
+.stat-num{
+  font-family:var(--display);font-size:56px;color:var(--red);line-height:1;
+}
+.stat-label{
+  font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--text-muted);
+  text-transform:uppercase;margin-top:4px;
+}
+/* SECTIONS */
+.section{padding:120px 48px;}
+.section-header{margin-bottom:80px;}
+.section-num{
+  font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--red);
+  margin-bottom:12px;display:block;
+}
+.section-title{
+  font-family:var(--display);font-size:clamp(52px,8vw,100px);
+  line-height:.95;letter-spacing:1px;
+}
+.section-title .accent{color:var(--red);}
+.section-desc{
+  font-size:18px;color:var(--text-dim);max-width:600px;margin-top:24px;
+  line-height:1.6;font-weight:300;
+}
+/* MARQUEE */
+.marquee-section{
+  padding:30px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  overflow:hidden;background:rgba(212,43,32,.06);
+}
+.marquee-track{
+  display:flex;width:max-content;animation:marquee 30s linear infinite;
+}
+.marquee-track:hover{animation-play-state:paused;}
+.marquee-item{
+  font-family:var(--display);font-size:20px;letter-spacing:4px;
+  color:var(--text-muted);padding:0 40px;white-space:nowrap;text-transform:uppercase;
+}
+.marquee-item .sep{color:var(--red);margin:0 8px;}
+/* SERVICES GRID */
+.services-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--border);
+}
+.service-card{
+  background:var(--bg);padding:48px 40px;
+  transition:background .3s;cursor:pointer;position:relative;overflow:hidden;
+}
+.service-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--red);transform:scaleY(0);transition:transform .3s;transform-origin:bottom;
+}
+.service-card:hover::before{transform:scaleY(1);}
+.service-card:hover{background:var(--surface);}
+.service-icon{
+  font-family:var(--display);font-size:52px;color:var(--red);
+  line-height:1;margin-bottom:20px;
+}
+.service-name{
+  font-family:var(--display);font-size:28px;letter-spacing:1px;
+  margin-bottom:14px;
+}
+.service-desc{font-size:15px;color:var(--text-muted);line-height:1.7;font-weight:300;}
+.service-arrow{
+  display:inline-block;margin-top:24px;font-family:var(--mono);font-size:11px;
+  letter-spacing:2px;color:var(--red);text-transform:uppercase;
+}
+/* PRODUCTS */
+.products-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:32px;
+}
+.product-card{
+  position:relative;overflow:hidden;aspect-ratio:16/9;cursor:pointer;
+  clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));
+}
+.product-card img{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(.4) saturate(.3);
+  transition:filter .5s, transform .5s;
+}
+.product-card:hover img{filter:brightness(.6) saturate(.6);transform:scale(1.05);}
+.product-card-content{
+  position:absolute;inset:0;padding:32px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.product-tag{
+  font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--red);
+  text-transform:uppercase;margin-bottom:8px;
+}
+.product-name{
+  font-family:var(--display);font-size:36px;letter-spacing:1px;
+}
+.product-num{
+  position:absolute;top:24px;right:24px;
+  font-family:var(--display);font-size:72px;color:rgba(212,43,32,.15);line-height:1;
+}
+/* INDUSTRIES */
+.industries-row{
+  display:flex;gap:1px;background:var(--border);
+}
+.industry-item{
+  flex:1;padding:48px 36px;background:var(--bg);
+  transition:background .3s, flex .4s;cursor:pointer;
+  position:relative;overflow:hidden;
+}
+.industry-item:hover{background:var(--surface);flex:1.5;}
+.industry-bg{
+  position:absolute;inset:0;opacity:0;transition:opacity .4s;
+}
+.industry-item:hover .industry-bg{opacity:.12;}
+.industry-num{
+  font-family:var(--display);font-size:80px;color:var(--border);
+  line-height:1;margin-bottom:20px;transition:color .3s;
+}
+.industry-item:hover .industry-num{color:rgba(212,43,32,.3);}
+.industry-name{
+  font-family:var(--display);font-size:32px;letter-spacing:1px;margin-bottom:12px;
+}
+.industry-desc{font-size:15px;color:var(--text-muted);line-height:1.6;font-weight:300;}
+/* ABOUT PAGE */
+.about-layout{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;}
+.about-img-wrap{
+  position:relative;
+}
+.about-img{
+  width:100%;aspect-ratio:3/4;object-fit:cover;
+  filter:brightness(.6) saturate(.4);
+  clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);
+}
+.about-img-accent{
+  position:absolute;bottom:-20px;right:-20px;width:60%;aspect-ratio:1;
+  border:1px solid var(--red);pointer-events:none;
+}
+.about-text h2{
+  font-family:var(--display);font-size:clamp(48px,6vw,80px);line-height:.95;
+  letter-spacing:1px;margin-bottom:32px;
+}
+.about-text p{
+  font-size:17px;color:var(--text-dim);line-height:1.8;margin-bottom:20px;font-weight:300;
+}
+.about-vals{margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.val-item{border-left:2px solid var(--red);padding-left:16px;}
+.val-title{font-family:var(--body);font-size:16px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.val-desc{font-size:14px;color:var(--text-muted);margin-top:4px;}
+/* CONTACT */
+.contact-layout{display:grid;grid-template-columns:1fr 1fr;gap:80px;}
+.contact-info-item{
+  padding:32px 0;border-bottom:1px solid var(--border);
+  display:flex;gap:24px;align-items:start;
+}
+.contact-icon{
+  font-family:var(--display);font-size:28px;color:var(--red);width:40px;flex-shrink:0;
+}
+.contact-label{
+  font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--text-muted);
+  text-transform:uppercase;margin-bottom:6px;
+}
+.contact-val{font-family:var(--body);font-size:20px;font-weight:600;}
+.contact-form{display:flex;flex-direction:column;gap:20px;}
+.form-group{display:flex;flex-direction:column;gap:8px;}
+.form-label{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;}
+.form-input,.form-textarea{
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  padding:14px 18px;font-family:var(--body);font-size:16px;
+  transition:border-color .2s;outline:none;
+}
+.form-input:focus,.form-textarea:focus{border-color:var(--red);}
+.form-textarea{resize:vertical;min-height:120px;}
+/* NEWS */
+.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
+.news-card{
+  background:var(--surface);padding:32px;
+  border-bottom:2px solid transparent;transition:border-color .3s;cursor:pointer;
+}
+.news-card:hover{border-color:var(--red);}
+.news-date{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--red);margin-bottom:12px;}
+.news-title{font-family:var(--display);font-size:26px;letter-spacing:.5px;margin-bottom:12px;line-height:1.1;}
+.news-excerpt{font-size:14px;color:var(--text-muted);line-height:1.7;}
+/* CAREER */
+.career-layout{display:grid;grid-template-columns:1fr 1fr;gap:80px;}
+.job-list{display:flex;flex-direction:column;gap:1px;background:var(--border);}
+.job-item{
+  background:var(--bg);padding:28px 32px;
+  display:flex;justify-content:space-between;align-items:center;
+  transition:background .2s;cursor:pointer;
+}
+.job-item:hover{background:var(--surface);}
+.job-title{font-family:var(--display);font-size:24px;letter-spacing:.5px;}
+.job-meta{font-family:var(--mono);font-size:11px;color:var(--text-muted);letter-spacing:2px;margin-top:4px;}
+.job-arrow{color:var(--red);font-size:20px;flex-shrink:0;}
+/* FOOTER */
+footer{
+  padding:60px 48px 40px;border-top:1px solid var(--border);
+  display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:48px;
+  position:relative;z-index:1;
+}
+.footer-logo{
+  font-family:var(--display);font-size:32px;letter-spacing:4px;margin-bottom:12px;
+}
+.footer-logo span{color:var(--red);}
+.footer-tagline{font-family:var(--mono);font-size:12px;color:var(--text-muted);letter-spacing:2px;}
+.footer-col h4{
+  font-family:var(--mono);font-size:11px;letter-spacing:3px;color:var(--text-muted);
+  text-transform:uppercase;margin-bottom:20px;
+}
+.footer-col a{
+  display:block;font-size:15px;color:var(--text-dim);margin-bottom:10px;
+  text-decoration:none;cursor:pointer;transition:color .2s;
+}
+.footer-col a:hover{color:var(--red);}
+.footer-bottom{
+  grid-column:1/-1;border-top:1px solid var(--border);padding-top:24px;
+  display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:11px;color:var(--text-muted);letter-spacing:1px;
+}
+/* MOBILE NAV */
+.mobile-nav{
+  display:none;position:fixed;inset:0;background:rgba(8,8,8,.97);
+  z-index:99;flex-direction:column;justify-content:center;align-items:center;gap:32px;
+}
+.mobile-nav.open{display:flex;}
+.mobile-nav a{
+  font-family:var(--display);font-size:48px;letter-spacing:2px;color:var(--text);
+  text-decoration:none;cursor:pointer;transition:color .2s;
+}
+.mobile-nav a:hover{color:var(--red);}
+/* PAGE TRANSITION */
+.page-enter{animation:pageEnter .5s cubic-bezier(.16,1,.3,1);}
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .7s, transform .7s;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+/* KEYFRAMES */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slideUp{from{transform:translateY(110%);}to{transform:translateY(0);}}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@keyframes pageEnter{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{opacity:.3;}50%{opacity:.7;}}
+/* SUBPAGE HERO */
+.subpage-hero{
+  min-height:50vh;display:flex;align-items:flex-end;
+  padding:0 48px 60px;position:relative;overflow:hidden;padding-top:100px;
+}
+.subpage-hero-bg{
+  position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1920&q=80') center/cover;
+  filter:brightness(.2) saturate(.3);
+}
+.subpage-hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(8,8,8,1) 0%,transparent 60%);
+}
+.subpage-hero-content{position:relative;z-index:2;}
+.subpage-breadcrumb{
+  font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--text-muted);
+  margin-bottom:16px;
+}
+.subpage-breadcrumb span{color:var(--red);}
+.subpage-title{
+  font-family:var(--display);font-size:clamp(64px,10vw,140px);
+  line-height:.9;letter-spacing:2px;
+}
+/* GLITCH */
+.glitch{
+  position:relative;
+}
+.glitch::before,.glitch::after{
+  content:attr(data-text);position:absolute;inset:0;
+}
+.glitch::before{
+  color:var(--red);clip-path:inset(20% 0 60% 0);
+  animation:glitch1 4s infinite;left:2px;
+}
+.glitch::after{
+  color:#0ff;clip-path:inset(60% 0 20% 0);
+  animation:glitch2 4s infinite;left:-2px;
+}
+@keyframes glitch1{
+  0%,90%,100%{transform:translateX(0);}
+  92%{transform:translateX(-3px);}
+  94%{transform:translateX(3px);}
+  96%{transform:translateX(-1px);}
+}
+@keyframes glitch2{
+  0%,90%,100%{transform:translateX(0);}
+  91%{transform:translateX(3px);}
+  93%{transform:translateX(-3px);}
+  95%{transform:translateX(1px);}
+}
+/* TICKER */
+.ticker{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;
+  background:var(--red);padding:8px 0;overflow:hidden;
+}
+.ticker-track{
+  display:flex;width:max-content;animation:marquee 20s linear infinite;
+}
+.ticker-item{
+  font-family:var(--mono);font-size:11px;letter-spacing:3px;
+  color:#fff;padding:0 32px;white-space:nowrap;text-transform:uppercase;
+}
+/* Responsive */
+@media(max-width:900px){
+  nav{padding:16px 24px;}
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .hero{padding:0 24px 100px;}
+  .section{padding:80px 24px;}
+  .hero-stats{flex-wrap:wrap;gap:32px;}
+  .services-grid,.products-grid{grid-template-columns:1fr;}
+  .industries-row{flex-direction:column;}
+  .about-layout,.contact-layout,.career-layout{grid-template-columns:1fr;}
+  .news-grid{grid-template-columns:1fr;}
+  footer{grid-template-columns:1fr 1fr;padding:40px 24px;}
+  .subpage-hero{padding:80px 24px 40px;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursor-trail"></div>
+<canvas id="particles-canvas"></canvas>
+
+<nav id="main-nav">
+  <div class="logo glitch" data-text="SILIKO" onclick="showPage('home')">SILI<span>KO</span></div>
+  <div class="nav-links">
+    <a onclick="showPage('about')" data-key="nav_about">O PODJETJU</a>
+    <a onclick="showPage('services')" data-key="nav_services">STORITVE</a>
+    <a onclick="showPage('products')" data-key="nav_products">IZDELKI</a>
+    <a onclick="showPage('industries')" data-key="nav_industries">INDUSTRIJE</a>
+    <a onclick="showPage('career')" data-key="nav_career">KARIERA</a>
+    <a onclick="showPage('news')" data-key="nav_news">NOVICE</a>
+    <a onclick="showPage('contact')" data-key="nav_contact">KONTAKT</a>
+  </div>
+  <div class="nav-right">
+    <button class="lang-btn active" onclick="setLang('sl')">SL</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobile-nav">
+  <a onclick="showPage('home');toggleMobileNav()" data-key="nav_home">DOMOV</a>
+  <a onclick="showPage('about');toggleMobileNav()" data-key="nav_about">O PODJETJU</a>
+  <a onclick="showPage('services');toggleMobileNav()" data-key="nav_services">STORITVE</a>
+  <a onclick="showPage('products');toggleMobileNav()" data-key="nav_products">IZDELKI</a>
+  <a onclick="showPage('career');toggleMobileNav()" data-key="nav_career">KARIERA</a>
+  <a onclick="showPage('contact');toggleMobileNav()" data-key="nav_contact">KONTAKT</a>
+</div>
+
+<!-- ========== HOME ========== -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-tag" data-key="hero_tag">— Razvoj. Orodjarstvo. Proizvodnja.</p>
+      <h1 class="hero-title">
+        <span class="line">SIMPLY</span>
+        <span class="line">FLEXIBLE</span>
+      </h1>
+      <p class="hero-sub" data-key="hero_sub">Siliko d.o.o. — Vrhnika, Slovenija</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="showPage('about')" data-key="hero_cta1">Spoznajte nas</button>
+        <button class="btn-outline" onclick="showPage('services')" data-key="hero_cta2">Naše storitve</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">30+</div>
+          <div class="stat-label" data-key="stat_years">Let tradicije</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">581</div>
+          <div class="stat-label" data-key="stat_emp">Zaposlenih</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">70%</div>
+          <div class="stat-label" data-key="stat_export">Izvoz v EU</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">101M€</div>
+          <div class="stat-label" data-key="stat_rev">Prihodki 2024</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee-section">
+    <div class="marquee-track" id="marquee-track">
+      <div class="marquee-item">Elastomeri<span class="sep">◆</span></div>
+      <div class="marquee-item">Termoplasti<span class="sep">◆</span></div>
+      <div class="marquee-item">Tekoči Silikon<span class="sep">◆</span></div>
+      <div class="marquee-item">Orodjarstvo<span class="sep">◆</span></div>
+      <div class="marquee-item">Razvoj<span class="sep">◆</span></div>
+      <div class="marquee-item">Laboratorij<span class="sep">◆</span></div>
+      <div class="marquee-item">Logistika<span class="sep">◆</span></div>
+      <div class="marquee-item">Avtomobilska Industrija<span class="sep">◆</span></div>
+      <div class="marquee-item">Bela Tehnika<span class="sep">◆</span></div>
+      <div class="marquee-item">Simply Flexible<span class="sep">◆</span></div>
+      <!-- duplicate -->
+      <div class="marquee-item">Elastomeri<span class="sep">◆</span></div>
+      <div class="marquee-item">Termoplasti<span class="sep">◆</span></div>
+      <div class="marquee-item">Tekoči Silikon<span class="sep">◆</span></div>
+      <div class="marquee-item">Orodjarstvo<span class="sep">◆</span></div>
+      <div class="marquee-item">Razvoj<span class="sep">◆</span></div>
+      <div class="marquee-item">Laboratorij<span class="sep">◆</span></div>
+      <div class="marquee-item">Logistika<span class="sep">◆</span></div>
+      <div class="marquee-item">Avtomobilska Industrija<span class="sep">◆</span></div>
+      <div class="marquee-item">Bela Tehnika<span class="sep">◆</span></div>
+      <div class="marquee-item">Simply Flexible<span class="sep">◆</span></div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-header reveal">
+      <span class="section-num">01 —</span>
+      <h2 class="section-title" data-key="services_title">NAŠE<br><span class="accent">STORITVE</span></h2>
+      <p class="section-desc" data-key="services_desc">Celovita rešitev od ideje do serijske proizvodnje. Od razvoja in konstrukcije do orodjarstva in masovne produkcije.</p>
+    </div>
+    <div class="services-grid reveal">
+      <div class="service-card" onclick="showPage('services')">
+        <div class="service-icon">R&D</div>
+        <div class="service-name" data-key="svc_research">Razvoj in raziskave</div>
+        <div class="service-desc" data-key="svc_research_d">Celovit razvoj materiala in produkta od začetne ideje do končnega izdelka. Sinergija med materialom in geometrijo izdelka.</div>
+        <span class="service-arrow" data-key="more">Več →</span>
+      </div>
+      <div class="service-card" onclick="showPage('services')">
+        <div class="service-icon">MIX</div>
+        <div class="service-name" data-key="svc_mix">Razvoj zmesi</div>
+        <div class="service-desc" data-key="svc_mix_d">Lastne kapacitete mešanja elastomernih mešanic na osnovi EPDM, SBR, NR, AEM, CR, ECO, NBR, IR in HNBR gume.</div>
+        <span class="service-arrow" data-key="more">Več →</span>
+      </div>
+      <div class="service-card" onclick="showPage('services')">
+        <div class="service-icon">ORD</div>
+        <div class="service-name" data-key="svc_tool">Lastna orodjarna</div>
+        <div class="service-desc" data-key="svc_tool_d">Konstruiranje, izdelava in popravilo orodij za brizganje elastomerov in termoplastov. Ključna vloga v razvoju podjetja.</div>
+        <span class="service-arrow" data-key="more">Več →</span>
+      </div>
+      <div class="service-card" onclick="showPage('services')">
+        <div class="service-icon">LAB</div>
+        <div class="service-name" data-key="svc_lab">Laboratorij</div>
+        <div class="service-desc" data-key="svc_lab_d">Lastni laboratorij za testiranje in kontrolo kakovosti materialov in izdelkov. Zagotavljanje najvišjih standardov.</div>
+        <span class="service-arrow" data-key="more">Več →</span>
+      </div>
+      <div class="service-card" onclick="showPage('services')">
+        <div class="service-icon">PRO</div>
+        <div class="service-name" data-key="svc_prod">Proizvodnja</div>
+        <div class="service-desc" data-key="svc_prod_d">30+ strojev s silo zapiranja 50-350 t. Ločene hale za brizganje elastomerov, LSR in termoplastov. 5S, VM, Kaizen.</div>
+        <span class="service-arrow" data-key="more">Več →</span>
+      </div>
+      <div class="service-card" onclick="showPage('services')">
+        <div class="service-icon">LOG</div>
+        <div class="service-name" data-key="svc_log">Logistika</div>
+        <div class="service-desc" data-key="svc_log_d">Napredne logistične rešitve in e-tehnologije za zagotavljanje kratkih dobavnih rokov in maksimalne fleksibilnosti.</div>
+        <span class="service-arrow" data-key="more">Več →</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="section-header reveal">
+      <span class="section-num">02 —</span>
+      <h2 class="section-title" data-key="prod_title">NAŠI<br><span class="accent">IZDELKI</span></h2>
+    </div>
+    <div class="products-grid reveal">
+      <div class="product-card" onclick="showPage('products')">
+        <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80" alt="Elastomeri">
+        <div class="product-card-content">
+          <div class="product-tag" data-key="prod_1_tag">Tehnični izdelki</div>
+          <div class="product-name" data-key="prod_1">Elastomeri</div>
+        </div>
+        <div class="product-num">01</div>
+      </div>
+      <div class="product-card" onclick="showPage('products')">
+        <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=900&q=80" alt="Termoplasti">
+        <div class="product-card-content">
+          <div class="product-tag" data-key="prod_2_tag">Tehnični izdelki</div>
+          <div class="product-name" data-key="prod_2">Termoplasti</div>
+        </div>
+        <div class="product-num">02</div>
+      </div>
+      <div class="product-card" onclick="showPage('products')">
+        <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80" alt="LSR">
+        <div class="product-card-content">
+          <div class="product-tag" data-key="prod_3_tag">Tekoči silikon</div>
+          <div class="product-name">LSR</div>
+        </div>
+        <div class="product-num">03</div>
+      </div>
+      <div class="product-card" onclick="showPage('products')">
+        <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80" alt="2K 3K">
+        <div class="product-card-content">
+          <div class="product-tag" data-key="prod_4_tag">Kombinacije</div>
+          <div class="product-name">2K / 3K</div>
+        </div>
+        <div class="product-num">04</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="section-header reveal">
+      <span class="section-num">03 —</span>
+      <h2 class="section-title" data-key="ind_title">INDUSTRIJE,<br><span class="accent">KI JIM SLUŽIMO</span></h2>
+    </div>
+    <div class="industries-row reveal">
+      <div class="industry-item" onclick="showPage('industries')">
+        <div class="industry-bg" style="background:url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80') center/cover"></div>
+        <div class="industry-num">01</div>
+        <div class="industry-name" data-key="ind_auto">Avtomobilska</div>
+        <div class="industry-desc" data-key="ind_auto_d">70% izvoza v nemško avtomobilsko industrijo. Zanesljiv partner za premium OEM dobavitelje.</div>
+      </div>
+      <div class="industry-item" onclick="showPage('industries')">
+        <div class="industry-bg" style="background:url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600&q=80') center/cover"></div>
+        <div class="industry-num">02</div>
+        <div class="industry-name" data-key="ind_home">Bela tehnika</div>
+        <div class="industry-desc" data-key="ind_home_d">Ključni dobavitelj za proizvajalce gospodinjskih aparatov na evropskem trgu.</div>
+      </div>
+      <div class="industry-item" onclick="showPage('industries')">
+        <div class="industry-bg" style="background:url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80') center/cover"></div>
+        <div class="industry-num">03</div>
+        <div class="industry-name" data-key="ind_ind">Industrija</div>
+        <div class="industry-desc" data-key="ind_ind_d">Sanitarna, strojniška, elektro in gradbena industrija. Rešitve po meri za zahtevne aplikacije.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ========== ABOUT ========== -->
+<div class="page" id="page-about">
+  <section class="subpage-hero">
+    <div class="subpage-hero-bg"></div>
+    <div class="subpage-hero-overlay"></div>
+    <div class="subpage-hero-content">
+      <div class="subpage-breadcrumb">SILIKO <span>/ O PODJETJU</span></div>
+      <h1 class="subpage-title" data-key="about_title">O PODJETJU</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="about-layout">
+      <div class="about-img-wrap reveal">
+        <img class="about-img" src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=800&q=80" alt="Siliko factory">
+        <div class="about-img-accent"></div>
+      </div>
+      <div class="about-text reveal">
+        <h2 data-key="about_h">30 LET<br><span style="color:var(--red)">TRADICIJE</span></h2>
+        <p data-key="about_p1">Siliko d.o.o. je razvojni dobavitelj in proizvajalec tehničnih izdelkov iz elastomerov in termoplastov z več kot 30-letno tradicijo. V tem obdobju se je proizvodni program razširil in danes obsega dejavnosti, s katerimi kupec dobi celovito storitev od idejne zasnove, konstrukcije in izdelave orodja do velikoserijske proizvodnje.</p>
+        <p data-key="about_p2">70% naše proizvodnje izvažamo na trge Evropske unije, pretežno kupcem iz nemške avtomobilske industrije. Hkrati smo pomemben dobavitelj za industrijo bele tehnike na evropskem trgu in sodelujemo s partnerji v elektro, sanitarni in gradbeni industriji.</p>
+        <p data-key="about_p3">S sodobno tehnologijo, znanjem in izkušnjami stremimo k ponudbi najboljših izdelkov in preseganju pričakovanj naših kupcev. Bonitetna ocena AA+, 581 zaposlenih in 101M€ prihodkov v 2024.</p>
+        <div class="about-vals">
+          <div class="val-item">
+            <div class="val-title" data-key="val_1">Zadovoljstvo strank</div>
+            <div class="val-desc" data-key="val_1d">Najvišja kakovost in tehnološka popolnost</div>
+          </div>
+          <div class="val-item">
+            <div class="val-title" data-key="val_2">Odličnost</div>
+            <div class="val-desc" data-key="val_2d">Preseganje pričakovanj kupcev</div>
+          </div>
+          <div class="val-item">
+            <div class="val-title" data-key="val_3">Predanost delu</div>
+            <div class="val-desc" data-key="val_3d">Skupni cilji skozi timsko delo</div>
+          </div>
+          <div class="val-item">
+            <div class="val-title" data-key="val_4">Socialna varnost</div>
+            <div class="val-desc" data-key="val_4d">Razvoj in napredek zaposlenih</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ========== SERVICES ========== -->
+<div class="page" id="page-services">
+  <section class="subpage-hero">
+    <div class="subpage-hero-bg"></div>
+    <div class="subpage-hero-overlay"></div>
+    <div class="subpage-hero-content">
+      <div class="subpage-breadcrumb">SILIKO <span>/ STORITVE</span></div>
+      <h1 class="subpage-title" data-key="nav_services">STORITVE</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="services-grid reveal">
+      <div class="service-card">
+        <div class="service-icon">R&D</div>
+        <div class="service-name" data-key="svc_research">Razvoj in raziskave</div>
+        <div class="service-desc" data-key="svc_r_full">Razvoj materialov sledi glavnemu cilju Siliko d.o.o.: zagotoviti kupcem celovite razvojne rešitve od začetne ideje do končnega izdelka. Postopek razvoja zajema celovito preučitev izbranih materialov, vključno z elastomernimi, polimernimi in kovinskimi materiali.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">MIX</div>
+        <div class="service-name" data-key="svc_mix">Razvoj zmesi in mešalnica</div>
+        <div class="service-desc" data-key="svc_m_full">Lastne kapacitete mešanja elastomernih mešanic na osnovi EPDM, SBR, NR, AEM, CR, ECO, NBR, IR in HNBR gume. Laboratorijski mešalnik za mešanje elastomernih zmesi v majhnih količinah.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">ORD</div>
+        <div class="service-name" data-key="svc_tool">Lastna orodjarna</div>
+        <div class="service-desc" data-key="svc_t_full">Orodjarna Siliko deluje od samega začetka podjetja in ima ključno vlogo pri razvoju in rasti. Glavno področje dela je konstruiranje, izdelava in popravilo orodij za brizganje elastomerov in termoplastov.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">LAB</div>
+        <div class="service-name" data-key="svc_lab">Laboratorij</div>
+        <div class="service-desc" data-key="svc_l_full">Lastni laboratorij zagotavlja vrhunsko kontrolo kakovosti materialov in izdelkov. Certificirani postopki testiranja v skladu z avtomobilskimi in industrijskimi standardi.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">PRO</div>
+        <div class="service-name" data-key="svc_prod">Proizvodnja</div>
+        <div class="service-desc" data-key="svc_p_full">Več kot 30 strojev s silo zapiranja med 50 in 350 t za termoplaste in LSR. Ločene proizvodne hale. Učinkovita organizacija dela in stalno uvajanje novih visokozmogljivih tehnologij. 5S, VM, AM, LTA, SW, Kaizen.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">LOG</div>
+        <div class="service-name" data-key="svc_log">Logistika in e-tehnologija</div>
+        <div class="service-desc" data-key="svc_lo_full">Napredne logistične rešitve z e-tehnologijo za optimizacijo dobavnih verig. Kratki dobavni roki in upravljanje tako velikih kot malih serij.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ========== PRODUCTS ========== -->
+<div class="page" id="page-products">
+  <section class="subpage-hero">
+    <div class="subpage-hero-bg"></div>
+    <div class="subpage-hero-overlay"></div>
+    <div class="subpage-hero-content">
+      <div class="subpage-breadcrumb">SILIKO <span>/ IZDELKI</span></div>
+      <h1 class="subpage-title" data-key="nav_products">IZDELKI</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="products-grid reveal">
+      <div class="product-card">
+        <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80" alt="Elastomeri">
+        <div class="product-card-content">
+          <div class="product-tag">Tehnični izdelki</div>
+          <div class="product-name" data-key="prod_1">Elastomeri</div>
+        </div>
+        <div class="product-num">01</div>
+      </div>
+      <div class="product-card">
+        <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=900&q=80" alt="Termoplasti">
+        <div class="product-card-content">
+          <div class="product-tag">Tehnični izdelki</div>
+          <div class="product-name" data-key="prod_2">Termoplasti</div>
+        </div>
+        <div class="product-num">02</div>
+      </div>
+      <div class="product-card">
+        <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80" alt="LSR">
+        <div class="product-card-content">
+          <div class="product-tag">Tekoči silikon LSR</div>
+          <div class="product-name">Tekoči Silikon</div>
+        </div>
+        <div class="product-num">03</div>
+      </div>
+      <div class="product-card">
+        <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80" alt="2K 3K">
+        <div class="product-card-content">
+          <div class="product-tag">Multi-komponente</div>
+          <div class="product-name">2K / 3K Kombinacije</div>
+        </div>
+        <div class="product-num">04</div>
+      </div>
+    </div>
+    <div class="section reveal" style="padding:80px 0 0;">
+      <div class="section-header">
+        <span class="section-num">—</span>
+        <h2 class="section-title" style="font-size:56px;" data-key="mater_title">MATERIALI <span class="accent">TERMOPLASTOV</span></h2>
+      </div>
+      <p style="color:var(--text-dim);font-size:17px;line-height:1.8;max-width:700px;" data-key="mater_desc">PA, PA6, PA66, PBT, ABS, PP, POM, PPO, TPU, PC in drugi. Materiali z armaturo ali brez (steklena vlakna, karbonska vlakna, itd.). Funkcionalni in optični deli za raznolike industrije, ki izpolnjujejo najvišje zahteve kakovosti.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ========== INDUSTRIES ========== -->
+<div class="page" id="page-industries">
+  <section class="subpage-hero">
+    <div class="subpage-hero-bg"></div>
+    <div class="subpage-hero-overlay"></div>
+    <div class="subpage-hero-content">
+      <div class="subpage-breadcrumb">SILIKO <span>/ INDUSTRIJE</span></div>
+      <h1 class="subpage-title" data-key="nav_industries">INDUSTRIJE</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="industries-row reveal" style="flex-direction:column;gap:1px;">
+      <div class="industry-item" style="flex:none;padding:48px;">
+        <div class="industry-num" style="font-size:48px;">01</div>
+        <div class="industry-name" data-key="ind_auto">Avtomobilska industrija</div>
+        <div class="industry-desc" style="max-width:700px;font-size:17px;" data-key="ind_auto_full">70% naše proizvodnje izvažamo na trge Evropske unije, pretežno kupcem iz nemške avtomobilske industrije. Naši elastomerni in termoplastni izdelki so vgrajeni v vozila vodilnih evropskih avtomobilskih znamk. Zagotavljamo najvišje standarde kakovosti skladno z IATF 16949.</div>
+      </div>
+      <div class="industry-item" style="flex:none;padding:48px;">
+        <div class="industry-num" style="font-size:48px;">02</div>
+        <div class="industry-name" data-key="ind_home">Bela tehnika</div>
+        <div class="industry-desc" style="max-width:700px;font-size:17px;" data-key="ind_home_full">Razvijamo in proizvajamo različne komponente za proizvajalce gospodinjskih aparatov v Evropi. Naši izdelki so del vašega vsakdanjega življenja - od tesnil za perilne stroje do komponent za pomivalne stroje in hladilnike.</div>
+      </div>
+      <div class="industry-item" style="flex:none;padding:48px;">
+        <div class="industry-num" style="font-size:48px;">03</div>
+        <div class="industry-name" data-key="ind_ind">Industrija</div>
+        <div class="industry-desc" style="max-width:700px;font-size:17px;" data-key="ind_ind_full">Sanitarne napeljave, strojne in električne instalacije ter različni stroji si ne morejo privoščiti brez izdelkov iz elastomerov, termoplastov in tekočega silikona. Zagotavljamo zanesljive rešitve za zahtevne industrijske aplikacije.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ========== CAREER ========== -->
+<div class="page" id="page-career">
+  <section class="subpage-hero">
+    <div class="subpage-hero-bg"></div>
+    <div class="subpage-hero-overlay"></div>
+    <div class="subpage-hero-content">
+      <div class="subpage-breadcrumb">SILIKO <span>/ KARIERA</span></div>
+      <h1 class="subpage-title" data-key="nav_career">KARIERA</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="career-layout">
+      <div class="reveal">
+        <h2 class="section-title" style="font-size:60px;margin-bottom:32px;" data-key="career_h">PRIDRUŽITE SE<br><span style="color:var(--red)">NAŠI EKIPI</span></h2>
+        <p style="font-size:17px;color:var(--text-dim);line-height:1.8;margin-bottom:32px;" data-key="career_p">V Siliku cenimo talentirane posameznike, ki si prizadevajo za odličnost. Ponujamo stimulativno delovno okolje, možnosti strokovnega razvoja in konkurenčno plačilo.</p>
+        <button class="btn-primary" data-key="career_apply">Pošlji prijavo</button>
+      </div>
+      <div class="reveal">
+        <div class="job-list">
+          <div class="job-item">
+            <div>
+              <div class="job-title" data-key="job_1">Strojni tehnik</div>
+              <div class="job-meta">VRHNIKA · POLNI DELOVNI ČAS</div>
+            </div>
+            <div class="job-arrow">→</div>
+          </div>
+          <div class="job-item">
+            <div>
+              <div class="job-title" data-key="job_2">Konstrukter orodij</div>
+              <div class="job-meta">VRHNIKA · POLNI DELOVNI ČAS</div>
+            </div>
+            <div class="job-arrow">→</div>
+          </div>
+          <div class="job-item">
+            <div>
+              <div class="job-title" data-key="job_3">Razvojni inženir</div>
+              <div class="job-meta">VRHNIKA · POLNI DELOVNI ČAS</div>
+            </div>
+            <div class="job-arrow">→</div>
+          </div>
+          <div class="job-item">
+            <div>
+              <div class="job-title" data-key="job_4">Praksa / Štipendiranje</div>
+              <div class="job-meta">VRHNIKA · PO DOGOVORU</div>
+            </div>
+            <div class="job-arrow">→</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ========== NEWS ========== -->
+<div class="page" id="page-news">
+  <section class="subpage-hero">
+    <div class="subpage-hero-bg"></div>
+    <div class="subpage-hero-overlay"></div>
+    <div class="subpage-hero-content">
+      <div class="subpage-breadcrumb">SILIKO <span>/ NOVICE</span></div>
+      <h1 class="subpage-title" data-key="nav_news">NOVICE</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="news-grid reveal">
+      <div class="news-card">
+        <div class="news-date">2024 — 01</div>
+        <div class="news-title">ISO/TS 16949 Certifikat</div>
+        <div class="news-excerpt" data-key="news_1">Pridobili smo potrdilo o ustreznosti podjetja glede na zahteve avtomobilskega standarda ISO/TS 16949. S tem smo potrdili usmeritev k doseganju kakovosti in si odprli dodatne možnosti za prodor na zahteven avtomobilski trg.</div>
+      </div>
+      <div class="news-card">
+        <div class="news-date">2023 — 12</div>
+        <div class="news-title" data-key="news_2_t">Bonitetna ocena AA+</div>
+        <div class="news-excerpt" data-key="news_2">Siliko je prejel bonitetno oceno AA+ za leto 2025, kar nas uvršča med najzanesljivejše poslovne partnerje v slovenskem gospodarstvu z dokazano finančno stabilnostjo.</div>
+      </div>
+      <div class="news-card">
+        <div class="news-date">2022 — 06</div>
+        <div class="news-title" data-key="news_3_t">Razširitev zmogljivosti LSR</div>
+        <div class="news-excerpt" data-key="news_3">V okviru strateškega razvoja smo razširili zmogljivosti za brizganje tekočega silikona (LSR). Nova tehnologija omogoča visoko stopnjo avtomatizacije in je primerna za stik z vodo, hrano in visokotemperaturnimi aplikacijami.</div>
+      </div>
+      <div class="news-card">
+        <div class="news-date">2013 — 01</div>
+        <div class="news-title" data-key="news_4_t">245. mesto — Evropske 500</div>
+        <div class="news-excerpt" data-key="news_4">Siliko je na lestvici 500 najhitreje rastočih podjetij v Evropi zasedel zavidljivo 245. mesto. Pred Silikom so se od slovenskih podjetij višje uvrstila le še 3 podjetja.</div>
+      </div>
+      <div class="news-card">
+        <div class="news-date">2004 — 01</div>
+        <div class="news-title" data-key="news_5_t">23. mesto — Gazela 2004</div>
+        <div class="news-excerpt" data-key="news_5">Siliko je na lestvici 500 najhitreje rastočih podjetij v Sloveniji — gazel — v letu 2004 zasedel 23. mesto, s čimer je potrdil svojo dinamično rast in poslovni uspeh.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ========== CONTACT ========== -->
+<div class="page" id="page-contact">
+  <section class="subpage-hero">
+    <div class="subpage-hero-bg"></div>
+    <div class="subpage-hero-overlay"></div>
+    <div class="subpage-hero-content">
+      <div class="subpage-breadcrumb">SILIKO <span>/ KONTAKT</span></div>
+      <h1 class="subpage-title" data-key="nav_contact">KONTAKT</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="contact-layout">
+      <div class="reveal">
+        <div class="contact-info-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-label" data-key="c_addr">Naslov</div>
+            <div class="contact-val">Tržaška cesta 31<br>1360 Vrhnika, Slovenija</div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-label">Telefon</div>
+            <div class="contact-val">+386 1 364 80 80</div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">📠</div>
+          <div>
+            <div class="contact-label">Fax</div>
+            <div class="contact-val">+386 1 364 80 85</div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">✉</div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-val">info@siliko.si</div>
+          </div>
+        </div>
+        <div class="contact-info-item" style="border:none;">
+          <div class="contact-icon">🏭</div>
+          <div>
+            <div class="contact-label" data-key="c_sevnica">Enota Sevnica</div>
+            <div class="contact-val" style="font-size:16px;">Radna 3, 8294 Boštanj<br>Tel: +386 7 816 30 02</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal">
+        <h3 style="font-family:var(--display);font-size:36px;margin-bottom:32px;" data-key="c_form_h">PIŠITE NAM</h3>
+        <div class="contact-form">
+          <div class="form-group">
+            <label class="form-label" data-key="c_name">Ime in priimek</label>
+            <input class="form-input" type="text">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-key="c_company">Podjetje</label>
+            <input class="form-input" type="text">
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-key="c_msg">Sporočilo</label>
+            <textarea class="form-textarea"></textarea>
+          </div>
+          <button class="btn-primary" style="align-self:flex-start;" data-key="c_send">Pošlji sporočilo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER (shown on every page) -->
+<footer id="main-footer">
+  <div>
+    <div class="footer-logo">SILI<span>KO</span></div>
+    <div class="footer-tagline">SIMPLY FLEXIBLE</div>
+    <p style="font-size:14px;color:var(--text-muted);margin-top:16px;line-height:1.6;">Tržaška cesta 31<br>1360 Vrhnika, Slovenija</p>
+  </div>
+  <div class="footer-col">
+    <h4 data-key="nav_services">Storitve</h4>
+    <a onclick="showPage('services')" data-key="svc_research">Razvoj in raziskave</a>
+    <a onclick="showPage('services')" data-key="svc_mix">Razvoj zmesi</a>
+    <a onclick="showPage('services')" data-key="svc_tool">Lastna orodjarna</a>
+    <a onclick="showPage('services')" data-key="svc_lab">Laboratorij</a>
+    <a onclick="showPage('services')" data-key="svc_prod">Proizvodnja</a>
+  </div>
+  <div class="footer-col">
+    <h4 data-key="nav_products">Izdelki</h4>
+    <a onclick="showPage('products')" data-key="prod_1">Elastomeri</a>
+    <a onclick="showPage('products')" data-key="prod_2">Termoplasti</a>
+    <a onclick="showPage('products')">LSR</a>
+    <a onclick="showPage('products')">2K / 3K</a>
+  </div>
+  <div class="footer-col">
+    <h4 data-key="nav_contact">Kontakt</h4>
+    <a>info@siliko.si</a>
+    <a>+386 1 364 80 80</a>
+    <a onclick="showPage('career')" data-key="nav_career">Kariera</a>
+    <a onclick="showPage('news')" data-key="nav_news">Novice</a>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 SILIKO d.o.o. — Vse pravice pridržane</span>
+    <span>Tržaška 31, Vrhnika · SI48673820</span>
+  </div>
+</footer>
+
+<div class="ticker">
+  <div class="ticker-track" id="ticker">
+    <span class="ticker-item">Simply Flexible ◆</span>
+    <span class="ticker-item">30+ let tradicije ◆</span>
+    <span class="ticker-item">581 zaposlenih ◆</span>
+    <span class="ticker-item">101M€ prihodkov ◆</span>
+    <span class="ticker-item">Elastomeri · Termoplasti · LSR ◆</span>
+    <span class="ticker-item">Vrhnika · Slovenija ◆</span>
+    <span class="ticker-item">Simply Flexible ◆</span>
+    <span class="ticker-item">30+ let tradicije ◆</span>
+    <span class="ticker-item">581 zaposlenih ◆</span>
+    <span class="ticker-item">101M€ prihodkov ◆</span>
+    <span class="ticker-item">Elastomeri · Termoplasti · LSR ◆</span>
+    <span class="ticker-item">Vrhnika · Slovenija ◆</span>
+  </div>
+</div>
+
+<script>
+// ---- LANGUAGE DATA ----
+const translations = {
+  sl: {
+    nav_home:'DOMOV', nav_about:'O PODJETJU', nav_services:'STORITVE', nav_products:'IZDELKI',
+    nav_industries:'INDUSTRIJE', nav_career:'KARIERA', nav_news:'NOVICE', nav_contact:'KONTAKT',
+    hero_tag:'— Razvoj. Orodjarstvo. Proizvodnja.',
+    hero_sub:'Siliko d.o.o. — Vrhnika, Slovenija',
+    hero_cta1:'Spoznajte nas', hero_cta2:'Naše storitve',
+    stat_years:'Let tradicije', stat_emp:'Zaposlenih', stat_export:'Izvoz v EU', stat_rev:'Prihodki 2024',
+    services_title:'NAŠE STORITVE', services_desc:'Celovita rešitev od ideje do serijske proizvodnje.',
+    svc_research:'Razvoj in raziskave', svc_research_d:'Celovit razvoj materiala in produkta od začetne ideje do končnega izdelka.',
+    svc_mix:'Razvoj zmesi', svc_mix_d:'Lastne kapacitete mešanja elastomernih mešanic na osnovi EPDM, SBR, NR in HNBR.',
+    svc_tool:'Lastna orodjarna', svc_tool_d:'Konstruiranje, izdelava in popravilo orodij za brizganje elastomerov in termoplastov.',
+    svc_lab:'Laboratorij', svc_lab_d:'Testiranje in kontrola kakovosti materialov in izdelkov.',
+    svc_prod:'Proizvodnja', svc_prod_d:'30+ strojev, ločene hale, 5S, Kaizen metodologije.',
+    svc_log:'Logistika', svc_log_d:'Napredne logistične rešitve in e-tehnologije.',
+    more:'Več →',
+    prod_title:'NAŠI IZDELKI',
+    prod_1:'Elastomeri', prod_1_tag:'Tehnični izdelki',
+    prod_2:'Termoplasti', prod_2_tag:'Tehnični izdelki',
+    prod_3_tag:'Tekoči silikon', prod_4_tag:'Kombinacije',
+    ind_title:'INDUSTRIJE, KI JIM SLUŽIMO',
+    ind_auto:'Avtomobilska', ind_auto_d:'70% izvoza v nemško avtomobilsko industrijo.',
+    ind_home:'Bela tehnika', ind_home_d:'Ključni dobavitelj za gospodinjske aparate.',
+    ind_ind:'Industrija', ind_ind_d:'Sanitarna, elektro in gradbena industrija.',
+    about_title:'O PODJETJU', about_h:'30 LET TRADICIJE',
+    about_p1:'Siliko d.o.o. je razvojni dobavitelj in proizvajalec tehničnih izdelkov iz elastomerov in termoplastov z več kot 30-letno tradicijo.',
+    about_p2:'70% naše proizvodnje izvažamo na trge EU, pretežno nemškim avtomobilskim kupcem.',
+    about_p3:'AA+ bonitetna ocena, 581 zaposlenih, 101M€ prihodkov 2024.',
+    val_1:'Zadovoljstvo strank', val_1d:'Najvišja kakovost',
+    val_2:'Odličnost', val_2d:'Preseganje pričakovanj',
+    val_3:'Predanost delu', val_3d:'Timsko delo',
+    val_4:'Socialna varnost', val_4d:'Razvoj zaposlenih',
+    ind_auto_full:'70% naše proizvodnje izvažamo pretežno kupcem iz nemške avtomobilske industrije.',
+    ind_home_full:'Razvijamo in proizvajamo različne komponente za proizvajalce gospodinjskih aparatov v Evropi.',
+    ind_ind_full:'Sanitarne napeljave, strojne in električne instalacije ter različni stroji.',
+    career_h:'PRIDRUŽITE SE NAŠI EKIPI',
+    career_p:'V Siliku cenimo talentirane posameznike, ki si prizadevajo za odličnost.',
+    career_apply:'Pošlji prijavo',
+    job_1:'Strojni tehnik', job_2:'Konstrukter orodij', job_3:'Razvojni inženir', job_4:'Praksa / Štipendiranje',
+    news_1:'Pridobili smo potrdilo ISO/TS 16949 za avtomobilski trg.',
+    news_2_t:'Bonitetna ocena AA+', news_2:'Siliko je prejel bonitetno oceno AA+ za 2025.',
+    news_3_t:'Razširitev zmogljivosti LSR', news_3:'Razširili smo zmogljivosti za brizganje tekočega silikona.',
+    news_4_t:'245. mesto — Evropske 500', news_4:'Med 500 najhitreje rastočimi v Evropi.',
+    news_5_t:'23. mesto — Gazela 2004', news_5:'Med 500 najhitreje rastočimi v Sloveniji.',
+    c_addr:'Naslov', c_sevnica:'Enota Sevnica',
+    c_form_h:'PIŠITE NAM', c_name:'Ime in priimek', c_company:'Podjetje', c_msg:'Sporočilo', c_send:'Pošlji sporočilo',
+    mater_title:'MATERIALI TERMOPLASTOV',
+    mater_desc:'PA, PA6, PA66, PBT, ABS, PP, POM, PPO, TPU, PC in drugi. Funkcionalni in optični deli za raznolike industrije.',
+    svc_r_full:'Razvoj materialov sledi cilju Siliko: zagotoviti kupcem celovite razvojne rešitve od ideje do izdelka.',
+    svc_m_full:'Lastne kapacitete mešanja na osnovi EPDM, SBR, NR, AEM, CR, ECO, NBR, IR in HNBR.',
+    svc_t_full:'Konstruiranje, izdelava in popravilo orodij za brizganje elastomerov in termoplastov.',
+    svc_l_full:'Lastni laboratorij zagotavlja vrhunsko kontrolo kakovosti materialov in izdelkov.',
+    svc_p_full:'30+ strojev 50-350t, ločene hale, 5S, VM, AM, LTA, SW, Kaizen metodologije.',
+    svc_lo_full:'Napredne logistične rešitve z e-tehnologijo za optimizacijo dobavnih verig.',
+  },
+  en: {
+    nav_home:'HOME', nav_about:'ABOUT', nav_services:'SERVICES', nav_products:'PRODUCTS',
+    nav_industries:'INDUSTRIES', nav_career:'CAREER', nav_news:'NEWS', nav_contact:'CONTACT',
+    hero_tag:'— Development. Tooling. Production.',
+    hero_sub:'Siliko d.o.o. — Vrhnika, Slovenia',
+    hero_cta1:'Discover us', hero_cta2:'Our services',
+    stat_years:'Years of tradition', stat_emp:'Employees', stat_export:'EU Exports', stat_rev:'Revenue 2024',
+    services_title:'OUR SERVICES', services_desc:'Complete solutions from idea to serial production.',
+    svc_research:'Research & Development', svc_research_d:'Comprehensive material and product development from initial idea to finished product.',
+    svc_mix:'Compound Development', svc_mix_d:'In-house mixing of EPDM, SBR, NR, AEM, CR, ECO, NBR, IR and HNBR elastomers.',
+    svc_tool:'In-house Tool Room', svc_tool_d:'Construction, manufacture and repair of injection molding tools for elastomers and thermoplastics.',
+    svc_lab:'Laboratory', svc_lab_d:'Testing and quality control of materials and products.',
+    svc_prod:'Production', svc_prod_d:'30+ machines, separate halls, 5S, Kaizen methodologies.',
+    svc_log:'Logistics', svc_log_d:'Advanced logistics and e-technology solutions.',
+    more:'More →',
+    prod_title:'OUR PRODUCTS',
+    prod_1:'Elastomers', prod_1_tag:'Technical products',
+    prod_2:'Thermoplastics', prod_2_tag:'Technical products',
+    prod_3_tag:'Liquid silicone', prod_4_tag:'Combinations',
+    ind_title:'INDUSTRIES WE SERVE',
+    ind_auto:'Automotive', ind_auto_d:'70% of exports to the German automotive industry.',
+    ind_home:'Household Appliances', ind_home_d:'Key supplier for European appliance manufacturers.',
+    ind_ind:'Industry', ind_ind_d:'Sanitation, electrical and construction industries.',
+    about_title:'ABOUT US', about_h:'30 YEARS OF TRADITION',
+    about_p1:'Siliko d.o.o. is a development supplier and manufacturer of technical products made of elastomers and thermoplastics with over 30 years of tradition.',
+    about_p2:'70% of our production is exported to EU markets, predominantly to German automotive buyers.',
+    about_p3:'AA+ credit rating, 581 employees, 101M€ revenue 2024.',
+    val_1:'Customer satisfaction', val_1d:'Highest quality',
+    val_2:'Excellence', val_2d:'Beyond expectations',
+    val_3:'Dedication', val_3d:'Teamwork',
+    val_4:'Social security', val_4d:'Employee development',
+    ind_auto_full:'70% of our production is exported predominantly to German automotive buyers.',
+    ind_home_full:'We develop and produce various components for household appliance manufacturers in Europe.',
+    ind_ind_full:'Sanitation systems, mechanical and electrical installations and various machines.',
+    career_h:'JOIN OUR TEAM',
+    career_p:'At Siliko, we value talented individuals who strive for excellence.',
+    career_apply:'Apply now',
+    job_1:'Mechanical Technician', job_2:'Tool Designer', job_3:'Development Engineer', job_4:'Internship / Scholarship',
+    news_1:'We received the ISO/TS 16949 certification for the automotive market.',
+    news_2_t:'AA+ Credit Rating', news_2:'Siliko received AA+ credit rating for 2025.',
+    news_3_t:'LSR Capacity Expansion', news_3:'Expanded liquid silicone rubber injection molding capabilities.',
+    news_4_t:'245th — Europe 500', news_4:'Among the 500 fastest growing companies in Europe.',
+    news_5_t:'23rd — Gazelle 2004', news_5:'Among the 500 fastest growing companies in Slovenia.',
+    c_addr:'Address', c_sevnica:'Sevnica Office',
+    c_form_h:'CONTACT US', c_name:'Full name', c_company:'Company', c_msg:'Message', c_send:'Send message',
+    mater_title:'THERMOPLASTIC MATERIALS',
+    mater_desc:'PA, PA6, PA66, PBT, ABS, PP, POM, PPO, TPU, PC and others. Functional and optical parts for diverse industries.',
+    svc_r_full:'Material development follows the main goal: comprehensive solutions from initial idea to finished product.',
+    svc_m_full:'In-house mixing of EPDM, SBR, NR, AEM, CR, ECO, NBR, IR and HNBR elastomers.',
+    svc_t_full:'Construction, manufacture and repair of injection molding tools for elastomers and thermoplastics.',
+    svc_l_full:'In-house laboratory ensures top quality control of materials and products.',
+    svc_p_full:'30+ machines 50-350t, separate halls, 5S, VM, AM, LTA, SW, Kaizen methodologies.',
+    svc_lo_full:'Advanced logistics with e-technology for supply chain optimization.',
+  }
+};
+let currentLang = 'sl';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.lang-btn').forEach(b => { if(b.textContent === lang.toUpperCase()) b.classList.add('active'); });
+  const t = translations[lang];
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const k = el.dataset.key;
+    if(t[k]) el.textContent = t[k];
+  });
+  document.documentElement.lang = lang;
+}
+
+// ---- ROUTING ----
+const pages = ['home','about','services','products','industries','career','news','contact'];
+function showPage(name) {
+  pages.forEach(p => {
+    const el = document.getElementById('page-'+p);
+    if(el) el.classList.remove('active');
+  });
+  const target = document.getElementById('page-'+name);
+  if(target) {
+    target.classList.add('active');
+    target.classList.add('page-enter');
+    setTimeout(() => target.classList.remove('page-enter'), 500);
+  }
+  window.location.hash = '#'+name;
+  window.scrollTo({top:0, behavior:'smooth'});
+  initReveal();
+}
+function handleHash() {
+  const hash = window.location.hash.replace('#','') || 'home';
+  if(pages.includes(hash)) showPage(hash);
+}
+window.addEventListener('hashchange', handleHash);
+window.addEventListener('load', handleHash);
+
+// ---- NAV SCROLL ----
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('main-nav');
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ---- MOBILE NAV ----
+function toggleMobileNav() {
+  document.getElementById('mobile-nav').classList.toggle('open');
+}
+
+// ---- CURSOR ----
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursor-trail');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+function animateTrail() {
+  tx += (mx-tx)*.12; ty += (my-ty)*.12;
+  trail.style.left=tx+'px'; trail.style.top=ty+'px';
+  requestAnimationFrame(animateTrail);
+}
+animateTrail();
+document.querySelectorAll('button,a,[onclick]').forEach(el => {
+  el.addEventListener('mouseenter', ()=>{ trail.style.width='60px'; trail.style.height='60px'; trail.style.opacity='.4'; });
+  el.addEventListener('mouseleave', ()=>{ trail.style.width='32px'; trail.style.height='32px'; trail.style.opacity='1'; });
+});
+
+// ---- PARTICLES ----
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles=[];
+function resize() { W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random()*W;
+    this.y = H + Math.random()*100;
+    this.vx = (Math.random()-.5)*.6;
+    this.vy = -(Math.random()*1.5+.5);
+    this.life = 1;
+    this.decay = Math.random()*.008+.003;
+    this.size = Math.random()*2.5+.5;
+    this.hue = Math.random() > .7 ? 15+Math.random()*20 : 0;
+  }
+  update() {
+    this.x+=this.vx; this.y+=this.vy;
+    this.life-=this.decay;
+    if(this.life<=0||this.y<-10) this.reset();
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha=this.life*.7;
+    if(this.hue>0) ctx.fillStyle=`hsl(${this.hue},90%,60%)`;
+    else ctx.fillStyle='rgba(255,255,255,0.8)';
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+for(let i=0;i<120;i++) { const p=new Particle(); p.y=Math.random()*H; p.life=Math.random(); particles.push(p); }
+
+function animateParticles() {
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{p.update();p.draw();});
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ---- SCROLL REVEAL ----
+function initReveal() {
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }});
+  },{threshold:.15});
+  els.forEach(el=>{ el.classList.remove('visible'); io.observe(el); });
+}
+initReveal();
+</script>
+</body>
+</html>
